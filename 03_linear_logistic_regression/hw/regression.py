@@ -52,6 +52,10 @@ class LinearModel:
 
         return history
 
+    def predict(self, X: torch.Tensor) -> torch.Tensor:
+        return self.forward(X)
+    
+
 class LinearRegression(LinearModel):
     """See spec.pdf section 4 (LinearRegression: forward + MSE loss)."""
     def forward(self, X: torch.Tensor) -> torch.Tensor:
@@ -63,10 +67,6 @@ class LinearRegression(LinearModel):
         # .mean combines .sum and dividing by n which makes perfect sense
 
         return mse
-
-    def predict(self, X: torch.Tensor) -> torch.Tensor:
-        
-        return self.forward(X)
 
 
 

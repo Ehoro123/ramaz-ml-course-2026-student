@@ -26,7 +26,24 @@ from regression import LinearRegression, LogisticRegression
 
 def load_regression_data() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement load_regression_data()")
+    data = fetch_california_housing()
+    X = data.data
+    y = data.target
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_train)
+    X_test = scaler.transform(X_test)
+
+    X_train = torch.tensor(X_train, dtype=torch.float32)
+    X_test = torch.tensor(X_test, dtype=torch.float32)
+    y_train = torch.tensor(y_train, dtype=torch.float32)
+    y_test = torch.tensor(y_test, dtype=torch.float32)
+ 
+    return X_train, X_test, y_train, y_test
+    
+    # raise NotImplementedError("Implement load_regression_data()")
 
 
 def train_linear_model(
@@ -36,7 +53,11 @@ def train_linear_model(
     epochs: int = 200,
 ) -> tuple[LinearRegression, list[float]]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement train_linear_model()")
+    model = LinearRegression(n_features=X_train.shape[1], lr=lr)
+    history = model.fit(X_train, y_train, epochs=epochs)
+
+    return model, history
+    # raise NotImplementedError("Implement train_linear_model()")
 
 
 # ── Part 3b: Classification data + training ────────────────────────────────────
@@ -44,13 +65,31 @@ def train_linear_model(
 
 def load_classification_data() -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement load_classification_data()")
+    data = load_iris()
+    X = data.data[data.target<2, :2]
+    y = data.target[data.target<2]
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_train)
+    X_test = scaler.transform(X_test)
+
+    X_train = torch.tensor(X_train, dtype=torch.float32)
+    X_test = torch.tensor(X_test, dtype=torch.float32)
+    y_train = torch.tensor(y_train, dtype=torch.float32)
+    y_test = torch.tensor(y_test, dtype=torch.float32)
+
+    return X_train, X_test, y_train, y_test
+    # raise NotImplementedError("Implement load_classification_data()")
 
 
 def majority_class_baseline(y: torch.Tensor) -> float:
     """See spec.pdf section 6.4 (majority_class_baseline)."""
-    raise NotImplementedError("Implement majority_class_baseline()")
-
+    versicolors = y.mean().item()
+    setosas = 1-versicolors
+    return max(versicolors, setosas)
+    # raise NotImplementedError("Implement majority_class_baseline()")
 
 def train_logistic_model(
     X_train: torch.Tensor,
@@ -59,7 +98,12 @@ def train_logistic_model(
     epochs: int = 300,
 ) -> tuple[LogisticRegression, list[float]]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement train_logistic_model()")
+
+    model = LogisticRegression(n_features=X_train.shape[1], lr=lr)
+    history = model.fit(X_train, y_train, epochs=epochs)
+        
+    return model, history
+    # raise NotImplementedError("Implement train_logistic_model()")
 
 
 # ── Main: run experiments and produce plots ────────────────────────────────────
